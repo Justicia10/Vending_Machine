@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Vending</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f5f5f5;
+        }
+
+        h1 {
+            margin-top: 30px;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            width: 200px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .status {
+            margin-top: 40px;
+            font-size: 20px;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .fail {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>SMART VENDING MACHINE</h1>
+    <p>Pilih snack, lalu scan kartu RFID</p>
+
+    <div class="container">
+
+        <div class="card">
+            <h2>Permen Coklat</h2>
+            <button onclick="pilihProduk('Permen Coklat')">Pilih</button>
+        </div>
+
+        <div class="card">
+            <h2>Permen Ori</h2>
+            <button onclick="pilihProduk('Permen Ori')">Pilih</button>
+        </div>
+
+    </div>
+
+    <div class="status" id="status">
+        Belum ada transaksi
+    </div>
+
+    <script>
+        let selectedProduk = "";
+
+        function pilihProduk(produk) {
+            selectedProduk = produk;
+
+            document.getElementById("status").innerHTML =
+                "Kamu memilih: <b>" + produk + "</b><br>Silakan scan kartu RFID...";
+        }
+
+        // 🔄 Polling ke server (cek status tiap 2 detik)
+        setInterval(() => {
+            if (selectedProduk === "") return;
+
+            fetch("/cek_status")
+                .then(res => res.json())
+                .then(data => {
+
+                    if (data.status === "OK") {
+                        document.getElementById("status").innerHTML =
+                            "<span class='success'>✅ Berhasil! Ambil snack kamu</span>";
+
+                        selectedProduk = "";
+                    }
+
+                    else if (data.status === "FAIL") {
+                        document.getElementById("status").innerHTML =
+                            "<span class='fail'>❌ Gagal! Kartu tidak terdaftar</span>";
+
+                        selectedProduk = "";
+                    }
+                });
+        }, 2000);
+    </script>
+
+</body>
+</html>
